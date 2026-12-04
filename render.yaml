@@ -2,13 +2,9 @@ services:
   - type: web
     name: chi-beram-invite-pilot
     runtime: docker
-    plan: starter
+    plan: free
     region: frankfurt
     healthCheckPath: /api/health
-    disk:
-      name: chi-beram-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: CHI_PUBLIC_MODE
         value: "1"
