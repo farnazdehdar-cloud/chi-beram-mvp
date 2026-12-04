@@ -1,0 +1,514 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/student-profile-v0.1.json",
+  "title": "AI Major Clarity Coach - Student Profile v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "student_context",
+    "profile",
+    "candidate_majors",
+    "next_action",
+    "review_completed"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "student_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_stage",
+        "academic_track",
+        "grade",
+        "candidate_major_names"
+      ],
+      "properties": {
+        "decision_stage": {
+          "enum": [
+            "no_idea",
+            "exploring",
+            "comparing",
+            "uncertain",
+            "unknown"
+          ]
+        },
+        "academic_track": {
+          "enum": [
+            "math",
+            "other",
+            "unknown"
+          ]
+        },
+        "grade": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 9,
+          "maximum": 13
+        },
+        "candidate_major_names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "maxItems": 4
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interests",
+        "strengths",
+        "values",
+        "preferences",
+        "constraints",
+        "major_knowledge",
+        "uncertainties"
+      ],
+      "properties": {
+        "interests": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "value",
+              "evidence",
+              "evidence_type",
+              "review_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_]+_[0-9]{3}$"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000,
+                "description": "Exact user quote or null. Never use the AI interpretation as a quotation."
+              },
+              "evidence_type": {
+                "enum": [
+                  "direct_statement",
+                  "inference"
+                ]
+              },
+              "review_status": {
+                "enum": [
+                  "extracted",
+                  "confirmed",
+                  "corrected",
+                  "rejected"
+                ]
+              },
+              "original_value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Populated only if user corrected the value."
+              }
+            }
+          }
+        },
+        "strengths": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "value",
+              "evidence",
+              "evidence_type",
+              "review_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_]+_[0-9]{3}$"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000,
+                "description": "Exact user quote or null. Never use the AI interpretation as a quotation."
+              },
+              "evidence_type": {
+                "enum": [
+                  "direct_statement",
+                  "inference"
+                ]
+              },
+              "review_status": {
+                "enum": [
+                  "extracted",
+                  "confirmed",
+                  "corrected",
+                  "rejected"
+                ]
+              },
+              "original_value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Populated only if user corrected the value."
+              }
+            }
+          }
+        },
+        "values": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "value",
+              "evidence",
+              "evidence_type",
+              "review_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_]+_[0-9]{3}$"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000,
+                "description": "Exact user quote or null. Never use the AI interpretation as a quotation."
+              },
+              "evidence_type": {
+                "enum": [
+                  "direct_statement",
+                  "inference"
+                ]
+              },
+              "review_status": {
+                "enum": [
+                  "extracted",
+                  "confirmed",
+                  "corrected",
+                  "rejected"
+                ]
+              },
+              "original_value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Populated only if user corrected the value."
+              }
+            }
+          }
+        },
+        "preferences": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "value",
+              "evidence",
+              "evidence_type",
+              "review_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_]+_[0-9]{3}$"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000,
+                "description": "Exact user quote or null. Never use the AI interpretation as a quotation."
+              },
+              "evidence_type": {
+                "enum": [
+                  "direct_statement",
+                  "inference"
+                ]
+              },
+              "review_status": {
+                "enum": [
+                  "extracted",
+                  "confirmed",
+                  "corrected",
+                  "rejected"
+                ]
+              },
+              "original_value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Populated only if user corrected the value."
+              }
+            }
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "value",
+              "evidence",
+              "evidence_type",
+              "review_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_]+_[0-9]{3}$"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000,
+                "description": "Exact user quote or null. Never use the AI interpretation as a quotation."
+              },
+              "evidence_type": {
+                "enum": [
+                  "direct_statement",
+                  "inference"
+                ]
+              },
+              "review_status": {
+                "enum": [
+                  "extracted",
+                  "confirmed",
+                  "corrected",
+                  "rejected"
+                ]
+              },
+              "original_value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Populated only if user corrected the value."
+              }
+            }
+          }
+        },
+        "major_knowledge": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "value",
+              "evidence",
+              "evidence_type",
+              "review_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_]+_[0-9]{3}$"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000,
+                "description": "Exact user quote or null. Never use the AI interpretation as a quotation."
+              },
+              "evidence_type": {
+                "enum": [
+                  "direct_statement",
+                  "inference"
+                ]
+              },
+              "review_status": {
+                "enum": [
+                  "extracted",
+                  "confirmed",
+                  "corrected",
+                  "rejected"
+                ]
+              },
+              "original_value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Populated only if user corrected the value."
+              }
+            }
+          }
+        },
+        "uncertainties": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "value",
+              "evidence",
+              "evidence_type",
+              "review_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_]+_[0-9]{3}$"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1000,
+                "description": "Exact user quote or null. Never use the AI interpretation as a quotation."
+              },
+              "evidence_type": {
+                "enum": [
+                  "direct_statement",
+                  "inference"
+                ]
+              },
+              "review_status": {
+                "enum": [
+                  "extracted",
+                  "confirmed",
+                  "corrected",
+                  "rejected"
+                ]
+              },
+              "original_value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Populated only if user corrected the value."
+              }
+            }
+          }
+        }
+      }
+    },
+    "candidate_majors": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "reason",
+          "evidence_item_ids",
+          "review_status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "evidence_item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "review_status": {
+            "enum": [
+              "extracted",
+              "confirmed",
+              "corrected",
+              "rejected"
+            ]
+          }
+        }
+      }
+    },
+    "next_action": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    },
+    "review_completed": {
+      "type": "boolean",
+      "description": "True only after explicit user review of the profile."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+/* Chi Beram — V8 visual language applied to functional MVP v1.2.
+   No remote fonts, analytics or assets are loaded. */
+:root{
+  --ink:#17333c;--deep:#173b43;--deep-2:#245c73;--gold:#e5ae6e;
+  --bg:#f8faf9;--muted:#536775;--edge:#e0e9e5;--mint:#e0f0e7;
+  font-family:Vazirmatn,'Vazir',Tahoma,Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.85;
+}
+html{scroll-behavior:smooth} body{background:var(--bg)}
+main{max-width:980px;padding:24px 24px 94px}
+.top{background:var(--bg);border-bottom:1px solid var(--edge);padding:4px 0 18px;margin-bottom:24px;flex-wrap:nowrap}
+.brand{font-size:19px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.top .muted{font-size:12px}.pill{border-radius:11px;background:var(--mint);color:var(--deep);font-weight:700;white-space:nowrap}
+.card{border:1px solid var(--edge);border-radius:22px;box-shadow:0 12px 35px rgba(23,59,67,.045);padding:28px}
+.card h2{color:var(--ink);font-weight:800;line-height:1.6;font-size:23px;margin-top:0}
+.card h3{color:var(--ink);margin-top:30px;font-size:17px}
+#welcome{background:var(--deep);border-color:var(--deep);color:#e0efed;border-radius:28px;position:relative;overflow:hidden;padding:38px 36px;min-height:320px}
+#welcome::before{content:'';position:absolute;inset:auto -92px -135px auto;width:290px;height:290px;border:1px solid rgba(229,174,110,.37);border-radius:50%;box-shadow:0 0 0 32px rgba(229,174,110,.06),0 0 0 72px rgba(255,255,255,.035);pointer-events:none}
+#welcome::after{content:'';position:absolute;left:40px;top:50px;width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:52px 60px 0 -3px rgba(229,174,110,.7),100px 20px 0 -4px rgba(255,255,255,.3);pointer-events:none}
+#welcome h2{font-size:clamp(25px,4vw,36px);color:white;letter-spacing:-.6px;max-width:560px;position:relative}
+#welcome p{font-size:15px;max-width:600px;position:relative;color:#dfeeed}
+#welcome small{color:#bbd8d1;position:relative}
+#welcome .line{background:rgba(255,255,255,.18);position:relative}
+#welcome .actions{position:relative}
+#welcome .primary{background:var(--gold);color:var(--deep);box-shadow:none}
+#welcome .secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+#welcome .eyebrow{display:inline-flex;color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.1px;position:relative;margin:0 0 12px}
+.warn{background:#fffaf0;border:1px solid #f3e8d6;color:#735d3e;border-radius:14px;font-size:12px;padding:13px 17px}
+button{border-radius:14px;padding:11px 20px;min-height:46px;transition:background .16s ease,transform .12s ease;line-height:1.6}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #e5ae6e;outline-offset:3px}
+button:not(:disabled):active{transform:translateY(1px)}
+.primary{background:var(--deep);color:white}.primary:hover{background:#25565b}
+.secondary{background:var(--mint);color:var(--deep)}.secondary:hover{background:#c9e6d9}
+.ghost{color:var(--deep);border-color:#bdd7cd}
+input,select,textarea{border-radius:12px;border-color:#cdded8;line-height:1.7;min-height:46px}
+textarea{min-height:110px}
+.field label{color:var(--ink)}
+.progress{color:var(--deep-2)}.hint{background:#edf6f1;color:var(--ink)}
+.bubble{border-radius:18px;padding:14px 18px}.coach{background:#e8f4ec;border-radius:18px 6px 18px 18px}.student{background:#edf1f8;border-radius:6px 18px 18px 18px}
+.item,.activity{border-color:var(--edge);border-radius:16px;background:#fff}
+.reportpart{border:1px solid var(--edge);background:#f9fbfa;border-radius:16px}
+.stat{background:#eaf3ef}.footer{border-top:1px solid var(--edge);padding-top:24px}
+#dashboard>h3{padding-bottom:10px;border-bottom:1px solid var(--edge)}
+#reviewItems .item h4{line-height:1.8}
+@media (max-width:670px){main{padding:10px 14px 80px}.top{padding:10px 4px 14px;align-items:flex-start}.top .pill{font-size:10px;max-width:145px;white-space:normal;text-align:center}.brand{font-size:18px}.card{padding:19px 16px;border-radius:19px}#welcome{padding:28px 22px;min-height:355px}#welcome h2{font-size:27px}#welcome .actions{display:grid;grid-template-columns:1fr}#welcome .actions button{width:100%}.actions{gap:8px}.actions button{flex:1 1 150px}.grid{grid-template-columns:1fr}.weights{grid-template-columns:minmax(0,1fr) 85px}.card h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none}}
+
+.auth-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f8faf9}.auth-card{width:min(100%,480px)}.auth-card .field{text-align:right}.auth-card button{flex:1}
+
+.consent{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:2;margin:16px 0}.consent input{width:auto;margin-top:8px;flex-shrink:0}
