@@ -21,7 +21,8 @@ if PUBLIC and os.environ.get("CHI_COOKIE_SECURE","1")!="1" and os.environ.get("C
     raise RuntimeError("HTTPS cookies required unless explicit local test")
 # Legacy patch point retained for older test doubles.
 generate=generate_llm
-START=json.loads((BASE/'AI_Major_Clarity_Coach_Test03_Profile_v0.1.json').read_text(encoding='utf8'))
+SAMPLE_PROFILE_PATH = BASE / 'AI_Major_Clarity_Coach_Test03_Profile_v0.1.json'
+START = json.loads(SAMPLE_PROFILE_PATH.read_text(encoding='utf8')) if SAMPLE_PROFILE_PATH.is_file() else None
 
 class Handler(BaseHTTPRequestHandler):
     def _json(self,data,code=200):
