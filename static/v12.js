@@ -119,8 +119,7 @@ async function submitAuth(kind){
   error.textContent=e.name==='AbortError'?'سرور در دو دقیقه پاسخ نداد. سرویس رایگان ممکن است خواب باشد یا اتصال شبکه مشکل داشته باشد. یک بار صفحه را بارگذاری کن و دوباره تلاش کن.':(e.message||'خطای ارتباط با سرور.');
  }finally{clearTimeout(timeout);login.disabled=false;register.disabled=false;}
 }
-$('authRegister').onclick=()=>submitAuth('register');
-$('authLogin').onclick=()=>submitAuth('login');
+// Login and registration use native HTML form POST. No fetch handler is attached.
 $('deleteAccount').onclick=async()=>{if(!confirm('تمام اطلاعات حساب و تمام مسیرها حذف می‌شوند. مطمئن هستی؟'))return;try{await post('/api/auth/delete-account',{password:$('deletePassword').value,confirm:'DELETE'});localStorage.removeItem('chi_beram_local_session');location.reload();}catch(e){info(e.message,true);}};
 $('signout').onclick=async()=>{try{await post('/api/auth/logout',{});}finally{localStorage.removeItem('chi_beram_local_session');location.reload();}};
 authInit();
