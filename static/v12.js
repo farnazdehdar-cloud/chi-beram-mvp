@@ -6,17 +6,53 @@ const blocks=['welcome','onboarding','interview','review','dashboard'];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function show(id){blocks.forEach(n=>$(n).classList.toggle('hidden',n!==id));window.scrollTo({top:0,behavior:'smooth'});}
 function info(text,error=false){$('alert').textContent=text||'';$('alert').className=error?'error':'success';}
-async function post(path,payload){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',...(csrfToken?{'X-CHI-CSRF':csrfToken}:{})},body:JSON.stringify(payload)});let j=await r.json();if(!r.ok)throw Error(j.error||'خطای درخواست');return j;}
+async function post(path,payload){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),90000);
+ try{
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',...(csrfToken?{'X-CHI-CSRF':csrfToken}:{})},body:JSON.stringify(payload),signal:controller.signal});
+  const j=await r.json();
+  if(!r.ok)throw Error(j.error||'خطای درخواست');
+  return j;
+ }catch(e){
+  if(e.name==='AbortError')throw Error('پاسخ مدل بیش از حد طول کشید. جواب ذخیره‌شده را با «بازیابی گفت‌وگو» بررسی کن.');
+  throw e;
+ }finally{clearTimeout(timeout);}
+}
 async function action(callback){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);info('در حال پردازش...');try{await callback();if(data?.extraction_mode!=='verbatim_fallback')info('');}catch(e){info(e.message,true);}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
 function setSession(d){data=d;session=d.session_id;localStorage.setItem('chi_beram_local_session',session);render();}
 function field(k){return $(k).value.trim();}
 $('new').onclick=()=>show('onboarding');
 $('resume').onclick=()=>action(async()=>{let sid=localStorage.getItem('chi_beram_local_session');if(!sid)throw Error('مسیر ذخیره‌شده‌ای در این مرورگر نیست.');setSession(await post('/api/v12/state',{session_id:sid}));});
 $('begin').onclick=()=>action(async()=>{const basic={academic_track:field('track'),decision_stage:field('stage'),candidate_interests:field('majors').split(/[,،]/).map(s=>s.trim()).filter(Boolean),time_to_decision:field('time'),primary_concern:field('concern')};if(publicMode&&!$('aiConsent').checked)throw Error('لطفاً ابتدا رضایت ارسال پاسخ‌ها به مدل AI را اعلام کن.');setSession(await post('/api/v12/start',{basic,ai_consent:publicMode?true:undefined}));});
-$('send').onclick=()=>action(async()=>{const ans=field('answer');if(!ans)throw Error('ابتدا پاسخ را بنویس.');setSession(await post('/api/v12/reply',{session_id:session,answer:ans}));$('answer').value='';});
+$('send').onclick=()=>action(async()=>{
+ const ans=field('answer');if(!ans)throw Error('ابتدا پاسخ را بنویس.');
+ const savedSession=session;
+ localStorage.setItem('chi_beram_pending_answer',ans);
+ let progress=setTimeout(()=>info('پاسخ در حال پردازش توسط AI است. اگر طول کشید، از «بازیابی گفت‌وگو» استفاده کن.'),15000);
+ try{
+  const result=await post('/api/v12/reply',{session_id:savedSession,answer:ans});
+  setSession(result);
+  $('answer').value='';
+  localStorage.removeItem('chi_beram_pending_answer');
+ }catch(e){
+  // The backend writes the answer before requesting the model.
+  // Refresh the state instead of resubmitting the same answer.
+  try{
+   const state=await post('/api/v12/state',{session_id:savedSession});
+   if(state.student_answers.includes(ans)){
+    $('answer').value='';
+    localStorage.removeItem('chi_beram_pending_answer');
+   }
+   setSession(state);
+  }catch(_ignored){}
+  throw Error(e.message+' اگر جواب نمایش داده نشده، ابتدا «بازیابی گفت‌وگو» را بزن و دوباره ارسال نکن.');
+ }finally{clearTimeout(progress);}
+});
 $('end').onclick=()=>action(async()=>setSession(await post('/api/v12/end',{session_id:session})));
 $('retry').onclick=()=>action(async()=>setSession(await post('/api/v12/retry',{session_id:session})));
 $('continue').onclick=()=>action(async()=>setSession(await post('/api/v12/continue',{session_id:session})));
+$('recover').onclick=()=>action(async()=>{if(!session)throw Error('جلسه فعالی پیدا نشد.');setSession(await post('/api/v12/state',{session_id:session}));if(data.stage==='extracting')info('پاسخ قبلی ذخیره شده است. می‌توانی «تلاش دوباره» یا «ادامه مصاحبه» را انتخاب کنی.',true);});
 const cats={interests:'علاقه‌ها',strengths:'توانایی‌های خوداظهاری',values:'ارزش‌ها',preferences:'ترجیحات',constraints:'محدودیت‌ها',major_knowledge:'شناخت رشته‌ها',uncertainties:'ابهام‌ها'};
 function displayInterview(){show('interview');$('count').textContent=`سؤال ${data.question_number} از حداکثر ${data.max_questions}`;
  let markup='';data.questions.forEach((q,i)=>{markup+=`<div class="bubble coach">${esc(q)}</div>`;if(data.student_answers[i])markup+=`<div class="bubble student">${esc(data.student_answers[i])}</div>`;});$('history').innerHTML=markup;
@@ -125,4 +161,5 @@ $('signout').onclick=async()=>{try{await post('/api/auth/logout',{});}finally{lo
 authInit();
 fetch('/api/v12/activities').then(r=>r.json()).then(j=>activityList=j.activities||[]).catch(()=>{});
 if(localStorage.getItem('chi_beram_local_session'))$('resume').textContent='ادامه مسیر قبلی';
+const savedAnswer=localStorage.getItem('chi_beram_pending_answer');if(savedAnswer&&$('answer'))$('answer').value=savedAnswer;
 })();
