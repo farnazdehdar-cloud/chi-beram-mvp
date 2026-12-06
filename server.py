@@ -36,6 +36,10 @@ class Handler(BaseHTTPRequestHandler):
             # Ship the essential CSS and JS with the initial HTML response.
             import hashlib, base64
             html=data.decode('utf8')
+            if PUBLIC:
+                # Do not expose onboarding before authentication check completes.
+                html=html.replace('id="authGate" class="auth-gate hidden"','id="authGate" class="auth-gate"')
+                html=html.replace('<main id="mainApp">','<main id="mainApp" class="hidden">')
             css=(BASE/'static'/'v12_theme.css').read_text(encoding='utf8')
             script=(BASE/'static'/'v12.js').read_text(encoding='utf8')
             html=html.replace('<link rel="stylesheet" href="/static/v12_theme.css">','<style>'+css+'</style>')
