@@ -97,10 +97,10 @@ async function submitAuth(kind){
  const username=$('authUsername').value.trim(),password=$('authPassword').value,invite=$('authInvite').value;
  const error=$('authError'),login=$('authLogin'),register=$('authRegister');
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),25000);
+ const timeout=setTimeout(()=>controller.abort(),120000);
  login.disabled=true;register.disabled=true;
  error.className='muted';
- error.textContent=kind==='register'?'در حال ثبت‌نام و بررسی کد دعوت...':'در حال بررسی اطلاعات ورود...';
+ error.textContent=kind==='register'?'در حال ثبت‌نام... روی میزبانی رایگان، اولین درخواست ممکن است بیش از یک دقیقه طول بکشد.':'در حال ورود... روی میزبانی رایگان، اولین درخواست ممکن است بیش از یک دقیقه طول بکشد.';
  try{
   if(!username||!password)throw Error('نام کاربری و رمز عبور را وارد کن.');
   if(kind==='register'&&!invite)throw Error('برای ثبت‌نام، کد دعوت را هم وارد کن.');
@@ -116,7 +116,7 @@ async function submitAuth(kind){
   location.reload();
  }catch(e){
   error.className='error';
-  error.textContent=e.name==='AbortError'?'پاسخ سرور طول کشید. اتصال اینترنت را بررسی کن و دوباره تلاش کن.':(e.message||'خطای ارتباط با سرور.');
+  error.textContent=e.name==='AbortError'?'سرور در دو دقیقه پاسخ نداد. سرویس رایگان ممکن است خواب باشد یا اتصال شبکه مشکل داشته باشد. یک بار صفحه را بارگذاری کن و دوباره تلاش کن.':(e.message||'خطای ارتباط با سرور.');
  }finally{clearTimeout(timeout);login.disabled=false;register.disabled=false;}
 }
 $('authRegister').onclick=()=>submitAuth('register');
