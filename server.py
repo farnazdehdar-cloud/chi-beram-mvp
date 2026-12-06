@@ -29,7 +29,28 @@ class Handler(BaseHTTPRequestHandler):
         body=json.dumps(data,ensure_ascii=False).encode('utf8');self.send_response(code);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer');self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");self.end_headers();self.wfile.write(body)
     def _file(self,name,mime):
         p=BASE/'static'/name
-        data=p.read_bytes();self.send_response(200);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(data)));self.send_header('X-Content-Type-Options','nosniff');self.send_header('Cache-Control','no-store');self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");self.end_headers();self.wfile.write(data)
+        data=p.read_bytes()
+        csp="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+        if name=='v12.html':
+            # Free-tier cold starts can delay independent asset requests.
+            # Ship the essential CSS and JS with the initial HTML response.
+            import hashlib, base64
+            html=data.decode('utf8')
+            css=(BASE/'static'/'v12_theme.css').read_text(encoding='utf8')
+            script=(BASE/'static'/'v12.js').read_text(encoding='utf8')
+            html=html.replace('<link rel="stylesheet" href="/static/v12_theme.css">','<style>'+css+'</style>')
+            html=html.replace('<script src="/static/v12.js"></script>','<script>'+script+'</script>')
+            digest=base64.b64encode(hashlib.sha256(script.encode('utf8')).digest()).decode('ascii')
+            csp=csp.replace("script-src 'self'","script-src 'self' 'sha256-"+digest+"'")
+            data=html.encode('utf8')
+        self.send_response(200)
+        self.send_header('Content-Type',mime)
+        self.send_header('Content-Length',str(len(data)))
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Content-Security-Policy',csp)
+        self.end_headers()
+        self.wfile.write(data)
     def _identity(self):
         return AUTH.get_session(self.headers.get('Cookie','')) if PUBLIC else None
     def _cookie(self,token,clear=False):
