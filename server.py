@@ -63,7 +63,7 @@ class Handler(BaseHTTPRequestHandler):
         if name=='demo.html':
             # Allow the self-contained demo script with a strict hash-based CSP.
             import hashlib, base64, re
-            match=re.search(rb'<script>([\\s\\S]*?)</script>',data)
+            match=re.search(rb'<script>(.*?)</script>',data,re.DOTALL)
             if match:
                 digest=base64.b64encode(hashlib.sha256(match.group(1)).digest()).decode('ascii')
                 csp=csp.replace("script-src 'self'","script-src 'self' 'sha256-"+digest+"'")
