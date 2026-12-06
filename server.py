@@ -42,6 +42,19 @@ class Handler(BaseHTTPRequestHandler):
                 html=html.replace('<main id="mainApp">','<main id="mainApp" class="hidden">')
             css=(BASE/'static'/'v12_theme.css').read_text(encoding='utf8')
             script=(BASE/'static'/'v12.js').read_text(encoding='utf8')
+            if PUBLIC:
+                # The auth state is bundled with the initial HTML, avoiding
+                # network timeouts before the login form becomes usable.
+                identity=self._identity()
+                auth_bootstrap={
+                    'public_mode':True,
+                    'authenticated':bool(identity),
+                    'csrf':identity['csrf'] if identity else None,
+                    'latest_session':AUTH.latest(identity['user_id']) if identity else None
+                }
+                safe_bootstrap=json.dumps(auth_bootstrap,ensure_ascii=False).replace('<','\\u003c')
+                script=script.replace('const SERVER_AUTH_BOOTSTRAP=null;',
+                                      'const SERVER_AUTH_BOOTSTRAP='+safe_bootstrap+';')
             html=html.replace('<link rel="stylesheet" href="/static/v12_theme.css">','<style>'+css+'</style>')
             html=html.replace('<script src="/static/v12.js"></script>','<script>'+script+'</script>')
             digest=base64.b64encode(hashlib.sha256(script.encode('utf8')).digest()).decode('ascii')
