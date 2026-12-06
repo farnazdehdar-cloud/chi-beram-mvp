@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>چی برم؟ | دموی پایدار ارائه</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f6f7f8;color:#243140;font:16px/1.9 Tahoma,Arial,sans-serif}main{max-width:780px;padding:24px;margin:auto}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800;color:#284b57}.tag{display:inline-block;background:#fff2d6;color:#815519;border-radius:20px;padding:3px 12px;font-size:12px}.card{background:white;border:1px solid #e1e6e9;border-radius:20px;padding:25px;margin:18px 0;box-shadow:0 6px 26px #162b3708}h1{font-size:24px;margin:10px 0}h2{font-size:21px;margin:4px 0 16px}.sub{color:#667684}.field{display:block;margin:12px 0;font-weight:600}.field input,.field select,textarea{display:block;width:100%;margin-top:5px;border:1px solid #ccd8dc;border-radius:12px;padding:11px 13px;background:#fff;font:inherit;color:#223}textarea{min-height:110px}button,.btn{border:0;border-radius:12px;background:#246171;color:white;font:inherit;font-weight:700;padding:11px 22px;cursor:pointer;margin:8px 0 0 8px}button.secondary,.btn.secondary{background:#e8eff0;color:#255365}button:disabled{opacity:.55}.hidden{display:none!important}.bubble{padding:14px 18px;border-radius:14px;margin:10px 0;white-space:pre-wrap}.ai{background:#eaf3f2}.student{background:#f2effa}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.small{font-size:13px;color:#667684}.bar{height:8px;background:#edf0f0;border-radius:12px;overflow:hidden}.bar>span{display:block;height:100%;background:#246171;width:0}a{color:#235e71}.outline{border-right:4px solid #a4c4ca;padding:8px 16px;background:#f6fbfb}ul{padding-right:22px}@media(max-width:600px){main{padding:12px}.card{padding:18px}}
+</style></head>
+<body><main><div class="head"><div class="brand">چی برم؟</div><span class="tag">حالت دموی آفلاینِ بدون AI</span></div>
+<p class="sub">نمونه تعاملی برای ارائه کلاس. تمام پاسخ‌ها ساختگی‌اند و در همین مرورگر پردازش می‌شوند؛ این مسیر به OpenRouter یا ثبت‌نام نیاز ندارد.</p>
+<div class="bar"><span id="progress"></span></div>
+<section class="card" id="start"><h1>کشف رشته مناسب، از تجربه‌های واقعی</h1><p>دانش‌آموزی که بین مهندسی کامپیوتر و مهندسی صنایع مردد است، ابتدا اطلاعات پایه را ثبت می‌کند و سپس به چند سؤال اکتشافی پاسخ می‌دهد.</p><button id="go">شروع مسیر نمایشی</button><button class="secondary" id="reset">شروع مجدد</button></section>
+<section class="card hidden" id="onboard"><h2>پنج سؤال اولیه</h2><label class="field">۱. رشته دبیرستان<select id="track"><option>ریاضی و فیزیک</option><option>سایر رشته‌ها</option></select></label><label class="field">۲. مرحله تصمیم‌گیری<select id="stage"><option>بین چند رشته مرددم</option><option>در حال شناخت رشته‌ها هستم</option><option>تقریباً تصمیم گرفته‌ام</option></select></label><label class="field">۳. رشته‌های مورد توجه<select id="majors"><option>مهندسی کامپیوتر و مهندسی صنایع</option><option>هنوز نمی‌دانم</option></select></label><label class="field">۴. زمان تا انتخاب رشته<select id="time"><option>کمتر از سه ماه</option><option>سه تا شش ماه</option><option>بیش از شش ماه</option></select></label><label class="field">۵. دغدغه اصلی<select id="concern"><option>نکند رشته اشتباهی انتخاب کنم</option><option>درآمد و آینده شغلی</option><option>نظر خانواده و اطرافیان</option></select></label><button id="begin">شروع گفت‌وگوی کشف</button></section>
+<section class="card hidden" id="interview"><div class="head"><h2>گفت‌وگوی اکتشافی</h2><span class="small" id="counter"></span></div><div id="chat"></div><label class="field">پاسخ دانش‌آموز<textarea id="answer" placeholder="یک تجربه یا نظر کوتاه بنویس..."></textarea></label><button id="next">ثبت پاسخ و سؤال بعدی</button><button class="secondary" id="example">درج پاسخ آزمایشی</button><button class="secondary" id="finishEarly">پایان گفت‌وگوی آزمایشی</button><p class="small">در محصول اصلی سؤال‌ها با مدل زبانی تولید می‌شوند. در این دمو، سؤال‌ها نمونه و شاخه‌بندی ساده با قانون‌های ثابت هستند.</p></section>
+<section class="card hidden" id="review"><h2>مرور پروفایل دانش‌آموز</h2><p>این پروفایل فقط خلاصه پاسخ‌های همین دمو است. ادعاهای زیر تشخیص استعداد نیستند.</p><div id="evidence"></div><p class="outline">موارد مبهم برای بررسی بیشتر باقی می‌مانند. دانش‌آموز مالک تصمیم نهایی است.</p><button id="approve">تأیید و مشاهده مقایسه</button><button class="secondary" id="backInterview">بازگشت به گفت‌وگو</button></section>
+<section class="card hidden" id="report"><h2>گزارش شفاف‌سازی انتخاب رشته</h2><p class="tag">نمونه خروجی، نه نتیجه ارزیابی واقعی AI</p><p id="summary"></p><div class="row"><article class="card"><h2>مهندسی کامپیوتر</h2><p>طراحی و توسعه نرم‌افزار، الگوریتم، معماری سیستم و حل مسائل فنی.</p><p class="small">برای آزمودن: یک پروژه کوچک برنامه‌نویسی.</p></article><article class="card"><h2>مهندسی صنایع</h2><p>مدل‌سازی و بهبود فرایندها، تحلیل سیستم‌ها، برنامه‌ریزی و تصمیم‌گیری.</p><p class="small">برای آزمودن: تحلیل یک فرایند واقعی و پیشنهاد بهبود.</p></article></div><div class="outline"><strong>قدم بعدی پیشنهادی:</strong> هر دو فعالیت کوتاه را امتحان کن و سپس معیارهای تصمیم‌گیری را وزن بده.</div><button id="download">دریافت گزارش JSON آزمایشی</button><button class="secondary" id="again">شروع مسیر جدید</button></section>
+<footer class="small">چی برم؟ | نمونه آفلاین و قابل ارائه. برای تست هوش مصنوعی واقعی از <a href="/">نسخه اصلی</a> استفاده کن.</footer></main>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)},index=0,answers=[],basics={},questions=[
+"در مدرسه انجام چه کاری واقعاً به تو انرژی داده است؟ یک نمونه بگو.",
+"وقتی مسئله سختی پیش می‌آید، معمولاً چه کار می‌کنی؟",
+"بین ساختن یک ابزار نرم‌افزاری و بهترکردن روند انجام کارها کدام برایت جذاب‌تر است و چرا؟",
+"در کار آینده، استقلال، درآمد، یادگیری و همکاری چه اهمیتی دارند؟",
+"در انتخاب رشته، نظر خانواده چقدر روی تو تأثیر می‌گذارد؟",
+"بزرگ‌ترین ابهام تو درباره کامپیوتر و صنایع چیست؟"
+],examples=[
+"حل یک مسئله سخت ریاضی برایم لذت‌بخش بود و چند روش را امتحان کردم.",
+"اول کمی نگران می‌شوم، بعد مسئله را به بخش‌های کوچک تقسیم می‌کنم.",
+"بهبود فرایندهای گروهی را دوست دارم اما ساخت نرم‌افزار هم جذاب است.",
+"درآمد مناسب، استقلال و یادگیری مداوم برایم مهم‌اند.",
+"خانواده کامپیوتر را پیشنهاد می‌کنند ولی می‌خواهم تصمیم خودم را بگیرم.",
+"نمی‌دانم واقعاً برنامه‌نویسی را دوست دارم یا تحلیل سیستم‌ها را."
+];
+function show(id){["start","onboard","interview","review","report"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)});window.scrollTo(0,0);$("progress").style.width=(id==="start"?0:id==="onboard"?15:id==="interview"?20+index*10:id==="review"?90:100)+"%"}
+function q(){if(index===2 && /برنامه|کد|نرم‌افزار/.test(answers[1]||""))return "آخرین بار که چیزی دیجیتال ساختی یا یاد گرفتی چه تجربه‌ای داشتی؟";if(index===5 && /خانواده/.test(answers[4]||""))return "اگر خانواده با انتخاب تو مخالف باشند، برای تصمیم آگاهانه چه شواهدی جمع می‌کنی؟";return questions[index]}
+function render(){var box=$("chat");box.replaceChildren();for(var i=0;i<answers.length;i++){var a=document.createElement("div");a.className="bubble ai";a.textContent=questions[i];box.appendChild(a);var b=document.createElement("div");b.className="bubble student";b.textContent=answers[i];box.appendChild(b)}if(index<6){var c=document.createElement("div");c.className="bubble ai";c.textContent=q();box.appendChild(c)}$("counter").textContent="سؤال "+(index+1)+" از ۶";$("answer").value="";show("interview")}
+function review(){var e=$("evidence");e.replaceChildren();answers.forEach(function(a,i){var p=document.createElement("p");p.className="outline";p.textContent="پاسخ "+(i+1)+": "+a;e.appendChild(p)});show("review")}
+$("go").onclick=function(){show("onboard")};$("reset").onclick=function(){localStorage.removeItem("chi_demo_v1");index=0;answers=[];show("onboard")};
+$("begin").onclick=function(){basics={track:$("track").value,stage:$("stage").value,majors:$("majors").value,time:$("time").value,concern:$("concern").value};index=0;answers=[];render()};
+$("example").onclick=function(){$("answer").value=examples[index]||"برای شناخت بهتر هر دو رشته تجربه عملی می‌خواهم."};
+$("next").onclick=function(){var a=$("answer").value.trim();if(a.length<3){alert("یک پاسخ کوتاه بنویس یا پاسخ آزمایشی را درج کن.");return}answers.push(a);index++;localStorage.setItem("chi_demo_v1",JSON.stringify({basics:basics,answers:answers}));if(index>=6)review();else render()};
+$("finishEarly").onclick=function(){if(!answers.length){alert("حداقل یک سؤال را پاسخ بده.");return}review()};
+$("backInterview").onclick=function(){index=answers.length;if(index>=6){index=5;answers.pop()}render()};
+$("approve").onclick=function(){$("summary").textContent="دانش‌آموز "+answers.length+" تجربه و دیدگاه آزمایشی ثبت کرده است. اطلاعات برای انتخاب قطعی کافی نیست و باید تجربه عملی در هر دو مسیر بیشتر شود.";show("report")};
+$("again").onclick=function(){index=0;answers=[];show("onboard")};
+$("download").onclick=function(){var data={demo:true,notice:"این داده ساختگی است و حاصل مدل زبانی نیست",basic:basics,student_answers:answers,comparison:["مهندسی کامپیوتر","مهندسی صنایع"],review_completed:true};var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="chi-beram-demo.json";a.click();setTimeout(function(){URL.revokeObjectURL(u)},1000)};
+try{var saved=JSON.parse(localStorage.getItem("chi_demo_v1")||"null");if(saved&&saved.answers&&saved.answers.length){basics=saved.basics||{};answers=saved.answers;index=answers.length;if(index>=6)review();else render()}}catch(e){}
+})();
+</script></body></html>
