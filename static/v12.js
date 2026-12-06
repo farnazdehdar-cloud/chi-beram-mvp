@@ -71,18 +71,36 @@ async function authInit(){
    $('signout').classList.remove('hidden');$('accountDeletePanel').classList.remove('hidden');
    if(state.latest_session){localStorage.setItem('chi_beram_local_session',state.latest_session);$('resume').textContent='ادامه مسیر ذخیره‌شده';}else{localStorage.removeItem('chi_beram_local_session');}
   }
- }catch(e){info('اتصال به سامانه ورود برقرار نیست.',true);}
+ }catch(e){$('authError').textContent='ارتباط با سامانه ورود برقرار نشد. صفحه را تازه‌سازی کن.';}
 }
-$('authRegister').onclick=async()=>{
+async function submitAuth(kind){
  const username=$('authUsername').value.trim(),password=$('authPassword').value,invite=$('authInvite').value;
- try{const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password,invite})});const j=await r.json();if(!r.ok)throw Error(j.error);csrfToken=j.csrf;location.reload();}
- catch(e){$('authError').textContent=e.message;}
-};
-$('authLogin').onclick=async()=>{
- const username=$('authUsername').value.trim(),password=$('authPassword').value;
- try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});const j=await r.json();if(!r.ok)throw Error(j.error);csrfToken=j.csrf;location.reload();}
- catch(e){$('authError').textContent=e.message;}
-};
+ const error=$('authError'),login=$('authLogin'),register=$('authRegister');
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),25000);
+ login.disabled=true;register.disabled=true;
+ error.className='muted';
+ error.textContent=kind==='register'?'در حال ثبت‌نام و بررسی کد دعوت...':'در حال بررسی اطلاعات ورود...';
+ try{
+  if(!username||!password)throw Error('نام کاربری و رمز عبور را وارد کن.');
+  if(kind==='register'&&!invite)throw Error('برای ثبت‌نام، کد دعوت را هم وارد کن.');
+  const r=await fetch(kind==='register'?'/api/auth/register':'/api/auth/login',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({username,password,...(kind==='register'?{invite}:{})}),
+   signal:controller.signal
+  });
+  const j=await r.json();
+  if(!r.ok)throw Error(j.error||'ثبت‌نام یا ورود انجام نشد.');
+  csrfToken=j.csrf;
+  error.textContent='ورود موفق بود؛ در حال بازکردن مسیر شخصی...';
+  location.reload();
+ }catch(e){
+  error.className='error';
+  error.textContent=e.name==='AbortError'?'پاسخ سرور طول کشید. اتصال اینترنت را بررسی کن و دوباره تلاش کن.':(e.message||'خطای ارتباط با سرور.');
+ }finally{clearTimeout(timeout);login.disabled=false;register.disabled=false;}
+}
+$('authRegister').onclick=()=>submitAuth('register');
+$('authLogin').onclick=()=>submitAuth('login');
 $('deleteAccount').onclick=async()=>{if(!confirm('تمام اطلاعات حساب و تمام مسیرها حذف می‌شوند. مطمئن هستی؟'))return;try{await post('/api/auth/delete-account',{password:$('deletePassword').value,confirm:'DELETE'});localStorage.removeItem('chi_beram_local_session');location.reload();}catch(e){info(e.message,true);}};
 $('signout').onclick=async()=>{try{await post('/api/auth/logout',{});}finally{localStorage.removeItem('chi_beram_local_session');location.reload();}};
 authInit();
