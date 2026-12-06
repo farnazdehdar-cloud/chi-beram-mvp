@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id);let session=null,data=null,decisions={},cognitiveDecisions={},busy=false,activityList=[];let csrfToken='',publicMode=false;
+const SERVER_AUTH_BOOTSTRAP=null;
 const blocks=['welcome','onboarding','interview','review','dashboard'];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function show(id){blocks.forEach(n=>$(n).classList.toggle('hidden',n!==id));window.scrollTo({top:0,behavior:'smooth'});}
@@ -62,6 +63,25 @@ $('export').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type
 $('erase').onclick=()=>{if(!confirm('تمام داده‌های این مسیر روی دستگاه حذف شود؟ این کار برگشت‌پذیر نیست.'))return;action(async()=>{await post('/api/v12/delete',{session_id:session});session=null;data=null;localStorage.removeItem('chi_beram_local_session');show('welcome');});};
 function render(){if(!data){show('welcome');return;}if(data.stage==='interview'||data.stage==='extracting')displayInterview();else if(data.stage==='review')renderReview();else if(data.stage==='report')renderDashboard();else show('welcome');}
 async function authInit(){
+ const initial=SERVER_AUTH_BOOTSTRAP;
+ if(initial&&initial.public_mode===true){
+  publicMode=true;
+  const gate=$('authGate');
+  gate.classList.remove('hidden');
+  $('mainApp').classList.add('hidden');
+  if(initial.authenticated){
+   csrfToken=initial.csrf||'';
+   gate.classList.add('hidden');
+   $('mainApp').classList.remove('hidden');
+   $('signout').classList.remove('hidden');
+   $('accountDeletePanel').classList.remove('hidden');
+   if(initial.latest_session){
+    localStorage.setItem('chi_beram_local_session',initial.latest_session);
+    $('resume').textContent='ادامه مسیر ذخیره‌شده';
+   }else{localStorage.removeItem('chi_beram_local_session');}
+  }
+  return;
+ }
  try{
   const cfg=await fetch('/api/auth/config').then(r=>r.json());publicMode=cfg.public_mode;
   if(!publicMode)return;
