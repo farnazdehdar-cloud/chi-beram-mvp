@@ -60,6 +60,13 @@ class Handler(BaseHTTPRequestHandler):
             digest=base64.b64encode(hashlib.sha256(script.encode('utf8')).digest()).decode('ascii')
             csp=csp.replace("script-src 'self'","script-src 'self' 'sha256-"+digest+"'")
             data=html.encode('utf8')
+        if name=='demo.html':
+            # Allow the self-contained demo script with a strict hash-based CSP.
+            import hashlib, base64, re
+            match=re.search(rb'<script>([\\s\\S]*?)</script>',data)
+            if match:
+                digest=base64.b64encode(hashlib.sha256(match.group(1)).digest()).decode('ascii')
+                csp=csp.replace("script-src 'self'","script-src 'self' 'sha256-"+digest+"'")
         self.send_response(200)
         self.send_header('Content-Type',mime)
         self.send_header('Content-Length',str(len(data)))
@@ -88,6 +95,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path=urlparse(self.path).path
         if path=='/':return self._file('v12.html','text/html; charset=utf-8')
+        if path=='/demo':return self._file('demo.html','text/html; charset=utf-8')
         if path=='/legacy':
             if PUBLIC:return self._json({'error':'not_found'},404)
             return self._file('index.html','text/html; charset=utf-8')
