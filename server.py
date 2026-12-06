@@ -104,8 +104,55 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/api/activities':return self._json({'error':'not_found'},404) if PUBLIC else self._json({'activities':list(ACTIVITIES.values())})
         if path=='/api/health':return self._json({'ok':True,'mode':'invitation-only pilot'} if PUBLIC else {'ok':True,'mode':'local pilot','llm_configured':configured(),'provider':provider_status()['provider'],'model':provider_status()['model'],'llm_called_in_this_request':False,'profile_review_mode':'demo/server-held sessions'})
         self._json({'error':'not_found'},404)
+    def _form_error(self,message):
+        from html import escape
+        msg=escape(str(message)[:240])
+        doc=('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">'
+             '<meta name="viewport" content="width=device-width, initial-scale=1">'
+             '<title>خطا در ورود | چی برم؟</title>'
+             '<main style="font:18px Tahoma,sans-serif;max-width:560px;margin:12vh auto;padding:24px;line-height:2">'
+             '<h2>ورود یا ثبت‌نام انجام نشد</h2><p>'+msg+'</p>'
+             '<a href="/">بازگشت به فرم ورود</a></main></html>').encode('utf-8')
+        self.send_response(400)
+        self.send_header('Content-Type','text/html; charset=utf-8')
+        self.send_header('Content-Length',str(len(doc)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.end_headers()
+        self.wfile.write(doc)
+    def _form_auth(self,path):
+        # Native same-origin form POST fallback avoids JavaScript fetch timeouts.
+        from urllib.parse import parse_qs
+        try:
+            if not PUBLIC:return self._form_error('این روش ورود فقط در نسخه آنلاین فعال است.')
+            if not self._same_origin():return self._form_error('مبدأ درخواست معتبر نیست. صفحه را از آدرس اصلی سایت باز کن.')
+            sz=int(self.headers.get('Content-Length','0'))
+            if sz<1 or sz>4096:return self._form_error('اطلاعات فرم معتبر نیست.')
+            if not self.headers.get('Content-Type','').lower().startswith('application/x-www-form-urlencoded'):
+                return self._form_error('نوع داده فرم معتبر نیست.')
+            fields=parse_qs(self.rfile.read(sz).decode('utf-8'),keep_blank_values=True)
+            val=lambda key: fields.get(key,[''])[0]
+            AUTH.rate_limit(('auth',self.client_address[0]),limit=12)
+            if path.endswith('/register'):
+                token,csrf,uid=AUTH.register(val('username'),val('password'),val('invite'))
+            else:
+                token,csrf,uid=AUTH.login(val('username'),val('password'))
+            self.send_response(303)
+            self.send_header('Location','/')
+            self._cookie(token)
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Content-Length','0')
+            self.end_headers()
+        except (ValueError,TypeError,KeyError,UnicodeDecodeError) as err:
+            self._form_error(str(err))
+        except Exception:
+            self._form_error('خطای داخلی ورود. از صفحه اصلی دوباره امتحان کن.')
     def do_POST(self):
         try:
+            path=urlparse(self.path).path
+            if path in ('/api/auth/form/login','/api/auth/form/register'):
+                return self._form_auth(path)
             sz=int(self.headers.get('Content-Length','0'))
             if sz<1 or sz>500000:raise ValueError('payload too large or empty')
             body=json.loads(self.rfile.read(sz).decode('utf8'))
